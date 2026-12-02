@@ -1,0 +1,13 @@
+/mework
+/mework.new
+/daemon
+/daemon.new
+/blazo/
+/.blazo/
+*.log
+.env
+.env.local
+/workflow-settings.json
+/email-instructions.md
+/email-rules.json
+web/node_modules/

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Mework — System Architecture",
+    "subtitle": "Single-binary Go daemon: Mezon-First Core + Optional Plugins + Unified Agent CLI + React 19 UI",
+    "output": "docs/diagrams/system-architecture.html",
+    "visual_preset": "blueprint",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "components": [
+    {
+      "id": "shadow_bot",
+      "type": "external",
+      "label": "Mezon Shadow Bot",
+      "sublabel": "Core realtime listener",
+      "pos": [40, 90],
+      "size": [172, 62],
+      "tag": "core"
+    },
+    {
+      "id": "email_ingestor",
+      "type": "backend",
+      "label": "Email Plugin",
+      "sublabel": "Optional IMAP/SMTP",
+      "pos": [40, 215],
+      "size": [172, 62],
+      "tag": "optional"
+    },
+    {
+      "id": "slack_watcher",
+      "type": "external",
+      "label": "Slack Plugin",
+      "sublabel": "Optional Web API poller",
+      "pos": [40, 340],
+      "size": [172, 62],
+      "tag": "optional"
+    },
+    {
+      "id": "webhook",
+      "type": "cloud",
+      "label": "HTTP Webhook",
+      "sublabel": "POST /api/v1/webhook",
+      "pos": [40, 465],
+      "size": [172, 62],
+      "tag": "core"
+    },
+    {
+      "id": "eventbus",
+      "type": "messagebus",
+      "label": "EventBus & Rules",
+      "sublabel": "Plugin-registered rules",
+      "pos": [295, 250],
+      "size": [180, 66],
+      "tag": "internal/eventbus"
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "core.Registry",
+      "sublabel": "ConfigSchema + /catalog",
+      "pos": [295, 535],
+      "size": [180, 62],
+      "tag": "internal/core"
+    },
+    {
+      "id": "dispatcher",
+      "type": "backend",
+      "label": "Engine Dispatcher",
+      "sublabel": "Worker Pool + Git Worktree",
+      "pos": [565, 110],
+      "size": [188, 64],
+      "tag": "internal/engine"
+    },
+    {
+      "id": "pipelines",
+      "type": "backend",
+      "label": "Plugin Pipelines",
+      "sublabel": "Bundled + extensions/",
+      "pos": [565, 250],
+      "size": [188, 66],
+      "tag": "ENABLED_PLUGINS"
+    },
+    {
+      "id": "approval",
+      "type": "database",
+      "label": "Approval Store",
+      "sublabel": "Generic HITL + 409 Lock",
+      "pos": [565, 395],
+      "size": [188, 66],
+      "tag": "core HITL"
+    },
+    {
+      "id": "dashboard",
+      "type": "frontend",
+      "label": "React 19 Dashboard",
+      "sublabel": "Schema-Driven + Zustand",
+      "pos": [565, 535],
+      "size": [188, 62],
+      "tag": "embed dist/"
+    },
+    {
+      "id": "agent_runner",
+      "type": "cloud",
+      "label": "Agent Runner",
+      "sublabel": "claude / codex / pi / ...",
+      "pos": [855, 110],
+      "size": [185, 64],
+      "tag": "stream-json"
+    },
+    {
+      "id": "blazo",
+      "type": "external",
+      "label": "Blazo OTLP",
+      "sublabel": "Spans & Logs (:4318)",
+      "pos": [1120, 110],
+      "size": [175, 64],
+      "tag": "hot-reload"
+    },
+    {
+      "id": "mezon_sdk",
+      "type": "messagebus",
+      "label": "Mezon Bot SDK",
+      "sublabel": "DM Cards & Button Clicks",
+      "pos": [855, 285],
+      "size": [185, 64],
+      "tag": "private DM"
+    },
+    {
+      "id": "egress",
+      "type": "security",
+      "label": "Pluggable Egress",
+      "sublabel": "Mezon MCP :3179 / Plugins",
+      "pos": [855, 430],
+      "size": [185, 66],
+      "tag": "approved only"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Core Triggers & Optional Plugins",
+      "wraps": ["shadow_bot", "email_ingestor", "slack_watcher", "webhook"],
+      "pad": 18
+    },
+    {
+      "kind": "security-group",
+      "label": "Go Single-Binary Daemon Core",
+      "wraps": ["eventbus", "registry", "dispatcher", "pipelines", "approval", "dashboard"],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Agents, Telemetry & External Actions",
+      "wraps": ["agent_runner", "blazo", "mezon_sdk", "egress"],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    { "from": "shadow_bot", "to": "eventbus", "label": "messages", "variant": "emphasis", "route": "orthogonal-h" },
+    { "from": "email_ingestor", "to": "eventbus", "label": "if enabled", "variant": "dashed", "route": "orthogonal-h" },
+    { "from": "slack_watcher", "to": "eventbus", "label": "if enabled", "variant": "dashed", "route": "orthogonal-h" },
+    { "from": "webhook", "to": "eventbus", "label": "HMAC event", "variant": "security", "route": "orthogonal-h" },
+    { "from": "eventbus", "to": "dispatcher", "label": "enqueue job", "variant": "emphasis", "route": "orthogonal-h" },
+    { "from": "dispatcher", "to": "pipelines", "label": "dispatch", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "from": "pipelines", "to": "agent_runner", "label": "CLI spawn", "variant": "emphasis", "route": "orthogonal-h" },
+    { "from": "agent_runner", "to": "blazo", "label": "OTLP/HTTP", "variant": "dashed", "route": "straight" },
+    { "from": "pipelines", "to": "approval", "label": "save output", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "from": "approval", "to": "mezon_sdk", "label": "DM card + actions", "variant": "emphasis", "route": "orthogonal-h" },
+    { "from": "approval", "to": "egress", "label": "execute approved", "variant": "security", "route": "orthogonal-h" },
+    { "from": "approval", "to": "dashboard", "label": "SSE /stream", "variant": "dashed", "fromSide": "bottom", "toSide": "top" },
+    { "from": "registry", "to": "dashboard", "label": "GET /catalog", "variant": "default", "route": "straight" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Clean Core + Plugin Kernel",
+      "items": [
+        "ENABLED_PLUGINS=none boots pure 5-connector Mezon Core",
+        "Dynamic RuntimeSettings.plugins & ConfigSchema UI",
+        "Forkers extend in extensions/ without modifying Core"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Generic HITL Approval Store",
+      "items": [
+        "Domain-agnostic core statuses + plugin ActionButtons",
+        "AcquireAction lock returns 409 Conflict on double-click",
+        "Mezon Desktop MCP :3179 sends via real user account"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Agent-Agnostic Execution",
+      "items": [
+        "Supports claude, codex, pi, agy, or custom CLI binary",
+        "Optional plugins include pre-flight guards & zero-token filters",
+        "Blazo OTLP traces stream live tool calls over HTTP :4318"
+      ]
+    }
+  ]
+}

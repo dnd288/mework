@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Native Go Email Pipeline (internal/email)",
+    "subtitle": "Zero-external-binary IMAP ingestion, MIME parsing, zero-token deterministic prefiltering, AI classification & human-approved SMTP egress",
+    "output": "docs/diagrams/email-triage-pipeline.html",
+    "visual_preset": "blueprint",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "components": [
+    {
+      "id": "imap",
+      "type": "external",
+      "label": "IMAP Mailbox",
+      "sublabel": "go-imap/v2 (Peek: true)",
+      "pos": [40, 175],
+      "size": [172, 64],
+      "tag": "poll 5m"
+    },
+    {
+      "id": "mime",
+      "type": "backend",
+      "label": "MIME Parser",
+      "sublabel": "HTML + Contact Form unpack",
+      "pos": [295, 175],
+      "size": [182, 64],
+      "tag": "mime.go"
+    },
+    {
+      "id": "rules",
+      "type": "security",
+      "label": "Rule Prefilter",
+      "sublabel": "0-Token Deterministic Rules",
+      "pos": [555, 175],
+      "size": [185, 64],
+      "tag": "rules.go"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "Classifier Cache",
+      "sublabel": "JSON Thread/Msg Cache",
+      "pos": [825, 175],
+      "size": [182, 64],
+      "tag": "cache.go"
+    },
+    {
+      "id": "llm",
+      "type": "cloud",
+      "label": "AI Classifier",
+      "sublabel": "Jev System One / OpenAI",
+      "pos": [1120, 175],
+      "size": [185, 64],
+      "tag": "auto fallback"
+    },
+    {
+      "id": "auto_exec",
+      "type": "backend",
+      "label": "Auto-Execute",
+      "sublabel": "Label / Archive / Spam (>=0.85)",
+      "pos": [555, 370],
+      "size": [185, 66],
+      "tag": "no DM noise"
+    },
+    {
+      "id": "fast_path",
+      "type": "messagebus",
+      "label": "Fast-Path Triage",
+      "sublabel": "Mezon DM + Inbox Card",
+      "pos": [825, 370],
+      "size": [182, 66],
+      "tag": "0 agent tokens"
+    },
+    {
+      "id": "draft_agent",
+      "type": "cloud",
+      "label": "On-Demand Draft",
+      "sublabel": "Agent CLI (Draft / Rework)",
+      "pos": [1120, 370],
+      "size": [185, 66],
+      "tag": "explicit trigger"
+    },
+    {
+      "id": "smtp",
+      "type": "security",
+      "label": "Native Go SMTP",
+      "sublabel": "STARTTLS Reply & Archive",
+      "pos": [825, 530],
+      "size": [182, 64],
+      "tag": "approved only"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Deterministic Ingestion & Classification (internal/email)",
+      "wraps": ["imap", "mime", "rules", "cache", "llm"],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Triage Actions & Human-Approved Egress",
+      "wraps": ["auto_exec", "fast_path", "draft_agent", "smtp"],
+      "pad": 20
+    }
+  ],
+  "connections": [
+    { "from": "imap", "to": "mime", "label": "RFC5322", "variant": "emphasis", "route": "straight" },
+    { "from": "mime", "to": "rules", "label": "normalized", "variant": "emphasis", "route": "straight" },
+    { "from": "rules", "to": "cache", "label": "check", "variant": "default", "route": "straight" },
+    { "from": "cache", "to": "llm", "label": "cache miss", "variant": "dashed", "route": "straight" },
+    { "from": "rules", "to": "auto_exec", "label": "rule match", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "from": "llm", "to": "fast_path", "label": "important mail", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "from": "fast_path", "to": "draft_agent", "label": "Draft / Rework", "variant": "dashed", "route": "straight" },
+    { "from": "fast_path", "to": "smtp", "label": "Approve & Send", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "from": "draft_agent", "to": "smtp", "label": "reviewed draft", "variant": "emphasis", "fromSide": "bottom", "toSide": "right" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Pure Native Go Engine",
+      "items": [
+        "Replaces external .NET CLI binaries completely inside internal/email",
+        "Reads unread mail non-destructively using IMAP Peek: true",
+        "Parses multipart HTML and contact-form replies into clean text"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Token-Saving Fast-Path",
+      "items": [
+        "Known newsletters and low-priority noise filter out at 0 tokens",
+        "Important emails hit Mezon DM & Inbox directly with classifier summary",
+        "Coding Agent CLI runs only when clicking Create Draft or Rework"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Editable Draft & Safe Send",
+      "items": [
+        "Draft replies can be edited inline on Web Dashboard Inbox",
+        "Send, Archive, or Mark Spam share the 409 Conflict lock",
+        "Preserves original thread Message-ID & Subject headers on reply"
+      ]
+    }
+  ]
+}

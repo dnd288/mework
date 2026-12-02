@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Human-in-the-Loop Approval & Execution Flow",
+    "subtitle": "End-to-end lifecycle from trigger ingestion through pluggable pipelines, agent CLI, anti-conflict locking, and approved delivery",
+    "output": "docs/diagrams/hitl-approval-flow.html",
+    "visual_preset": "signal-flow",
+    "animation": "trace",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "feedback_links": false
+  },
+  "participants": [
+    { "id": "trigger", "type": "external", "label": "Core / Plugin", "sublabel": "Trigger source" },
+    { "id": "bus", "type": "messagebus", "label": "EventBus", "sublabel": "Rules + Context" },
+    { "id": "pipeline", "type": "backend", "label": "Dispatcher", "sublabel": "Pluggable Pipeline" },
+    { "id": "agent", "type": "cloud", "label": "Agent CLI", "sublabel": "claude / codex / pi" },
+    { "id": "approval", "type": "database", "label": "Approval Store", "sublabel": "Generic State + 409" },
+    { "id": "ui", "type": "frontend", "label": "Mezon DM / UI", "sublabel": "Human review" },
+    { "id": "egress", "type": "security", "label": "Action Egress", "sublabel": "MCP / Plugin Handler" }
+  ],
+  "segments": [
+    { "from": 150, "to": 270, "label": "1. Ingest & Preflight" },
+    { "from": 292, "to": 484, "label": "2. Pipeline & Agent CLI" },
+    { "from": 506, "to": 700, "label": "3. Human Review & Action Lock" },
+    { "from": 722, "to": 840, "label": "4. Outbound Egress" }
+  ],
+  "messages": [
+    { "from": "trigger", "to": "bus", "y": 182, "label": "emit trigger event", "variant": "emphasis" },
+    {
+      "from": "bus",
+      "to": "pipeline",
+      "y": 230,
+      "label": "dispatch job",
+      "variant": "emphasis",
+      "note": "Plugin runs optional preflight & correlation key"
+    },
+    {
+      "from": "pipeline",
+      "to": "agent",
+      "y": 324,
+      "label": "spawn CLI (worktree)",
+      "variant": "emphasis",
+      "note": "Streams JSON spans to Blazo OTLP :4318"
+    },
+    { "from": "agent", "to": "pipeline", "y": 398, "label": "structured output", "variant": "return" },
+    { "from": "pipeline", "to": "approval", "y": 448, "label": "create PENDING_APPROVAL", "variant": "emphasis" },
+    { "from": "approval", "to": "ui", "y": 538, "label": "DM card + SSE actions[]", "variant": "emphasis" },
+    { "from": "ui", "to": "approval", "y": 588, "label": "edit draft / trigger action", "variant": "default" },
+    {
+      "from": "approval",
+      "to": "ui",
+      "y": 638,
+      "label": "AcquireAction lock",
+      "variant": "security",
+      "note": "HTTP 409 Conflict on DM/Web race"
+    },
+    { "from": "approval", "to": "egress", "y": 752, "label": "RunApprovalAction", "variant": "security" },
+    { "from": "egress", "to": "approval", "y": 804, "label": "commit final status", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "bus", "from": 176, "to": 240, "type": "messagebus" },
+    { "participant": "pipeline", "from": 224, "to": 456, "type": "backend" },
+    { "participant": "agent", "from": 318, "to": 406, "type": "cloud" },
+    { "participant": "approval", "from": 442, "to": 812, "type": "database" },
+    { "participant": "ui", "from": 532, "to": 646, "type": "frontend" },
+    { "participant": "egress", "from": 746, "to": 810, "type": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Pluggable Pre-flight & Isolation",
+      "items": [
+        "Each plugin can pre-filter before spawning an agent CLI",
+        "Optional git worktree prevents interference with local edits",
+        "Configurable CheckInterval aborts stale runs early"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Anti-Conflict Lock (409)",
+      "items": [
+        "Mutate + AcquireAction guard concurrent DM and Web UI clicks",
+        "Duplicate triggers return HTTP 409 Conflict cleanly",
+        "Draft edits sync via PUT /api/v1/approvals/{id}/draft"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Extensible Action Egress",
+      "items": [
+        "Core Mezon MCP :3179 sends replies via real user account",
+        "Plugins register custom actions via RegisterApprovalAction",
+        "Zero domain-specific buttons hardcoded into Core"
+      ]
+    }
+  ]
+}

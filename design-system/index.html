@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mework — Design System</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--mz-font-sans); font-size: var(--mz-text-md); background: var(--mz-glow), var(--mz-bg-app); background-attachment: fixed; color: var(--mz-text); line-height: var(--mz-leading-normal); -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; }
+
+    .ds-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      min-height: var(--mz-topbar-h); padding: 10px 24px; background: rgba(17, 20, 27, 0.72); backdrop-filter: blur(14px) saturate(140%); border-bottom: 1px solid var(--mz-border-subtle); }
+    .ds-logo { width: 36px; height: 36px; border-radius: var(--mz-radius-md); background: var(--mz-brand-gradient); box-shadow: 0 6px 18px -6px rgba(240, 80, 143, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      display: grid; place-items: center; font-weight: var(--mz-weight-heavy); color: #fff; font-size: 18px; }
+    .ds-top h1 { font-size: var(--mz-text-lg); font-weight: var(--mz-weight-bold); line-height: 1.2; }
+    .ds-top p { font-size: var(--mz-text-xs); color: var(--mz-text-muted); }
+    .ds-top nav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+    .ds-top nav a { color: var(--mz-text-muted); text-decoration: none; font-size: var(--mz-text-sm); font-weight: var(--mz-weight-semibold); padding: 6px 10px; border-radius: var(--mz-radius-sm); }
+    .ds-top nav a:hover { color: var(--mz-text); background: var(--mz-neutral-wash); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-direction: column; gap: 48px; }
+    section > h2 { font-size: 22px; letter-spacing: -0.02em; font-weight: var(--mz-weight-heavy); margin-bottom: 4px; scroll-margin-top: 80px; }
+    section > .lede { color: var(--mz-text-muted); font-size: var(--mz-text-base); max-width: 70ch; margin-bottom: 20px; }
+    h3 { font-size: var(--mz-text-base); font-weight: var(--mz-weight-bold); margin: 24px 0 10px; }
+    code { font-family: var(--mz-font-mono); font-size: 0.92em; color: var(--mz-blue-text); }
+
+    .hero { padding: 28px; border-radius: var(--mz-radius-xl); border: 1px solid var(--mz-border);
+      background: radial-gradient(120% 140% at 0% 0%, rgba(255,109,90,.14), transparent 55%),
+                  radial-gradient(120% 140% at 100% 100%, rgba(163,113,247,.14), transparent 55%), var(--mz-bg-panel); }
+    .hero h2 { font-size: 28px; font-weight: var(--mz-weight-heavy); letter-spacing: -0.01em; }
+    .hero p { color: var(--mz-text-muted); max-width: 64ch; margin-top: 8px; font-size: var(--mz-text-base); }
+    .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 20px; }
+    .principles div { background: var(--mz-bg-raised); border: 1px solid var(--mz-border); border-radius: var(--mz-radius-md); padding: 12px 14px; }
+    .principles b { display: block; font-size: var(--mz-text-base); margin-bottom: 2px; }
+    .principles span { font-size: var(--mz-text-sm); color: var(--mz-text-muted); }
+
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .sw { border: 1px solid var(--mz-border); border-radius: var(--mz-radius-md); overflow: hidden; background: var(--mz-bg-panel); }
+    .sw-chip { height: 56px; border-bottom: 1px solid var(--mz-border); }
+    .sw-meta { padding: 8px 10px; font-size: var(--mz-text-xs); }
+    .sw-meta b { display: block; font-family: var(--mz-font-mono); font-weight: 600; color: var(--mz-text); }
+    .sw-meta span { color: var(--mz-text-muted); font-family: var(--mz-font-mono); }
+    .sw-meta em { display: block; font-style: normal; color: var(--mz-text-muted); margin-top: 2px; }
+
+    .hue-row { display: grid; grid-template-columns: 120px repeat(4, 1fr); gap: 8px; align-items: stretch; margin-bottom: 8px; }
+    .hue-row > div:first-child { font-size: var(--mz-text-sm); font-weight: 700; display: flex; flex-direction: column; justify-content: center; }
+    .hue-row > div:first-child small { font-weight: 400; color: var(--mz-text-muted); font-size: var(--mz-text-xs); }
+    .hue-cell { border-radius: var(--mz-radius-sm); padding: 10px; font: var(--mz-text-xs) var(--mz-font-mono); min-height: 52px; border: 1px solid var(--mz-border); }
+
+    table { width: 100%; border-collapse: collapse; font-size: var(--mz-text-sm); }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--mz-border); vertical-align: middle; }
+    th { color: var(--mz-text-muted); font-weight: 700; font-size: var(--mz-text-xs); text-transform: uppercase; letter-spacing: var(--mz-tracking-caps); }
+    td code { white-space: nowrap; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .demo { background: var(--mz-bg-panel); border: 1px solid var(--mz-border); border-radius: var(--mz-radius-lg); padding: 20px; }
+    .demo + .demo { margin-top: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .space-bar { height: 14px; background: var(--mz-coral); border-radius: 2px; }
+    .radius-box { width: 64px; height: 64px; background: var(--mz-bg-raised); border: 1px solid var(--mz-border-strong); }
+
+    .flow { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr; gap: 8px; align-items: stretch; }
+    .flow .arrow { display: grid; place-items: center; color: var(--mz-text-muted); font-weight: 700; }
+    .flow .box { position: relative; overflow: hidden; background: var(--mz-bg-raised); border: 1px solid var(--mz-border); border-radius: var(--mz-radius-md); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--mz-highlight); }
+    .flow .box::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; }
+    .flow .on { background: linear-gradient(180deg, var(--mz-coral-fill), transparent 55%), var(--mz-bg-raised); }
+    .flow .on::before { background: linear-gradient(90deg, var(--mz-coral), transparent); }
+    .flow .ctx { background: linear-gradient(180deg, var(--mz-purple-fill), transparent 55%), var(--mz-bg-raised); }
+    .flow .ctx::before { background: linear-gradient(90deg, var(--mz-purple), transparent); }
+    .flow .do { background: linear-gradient(180deg, var(--mz-blue-fill), transparent 55%), var(--mz-bg-raised); }
+    .flow .do::before { background: linear-gradient(90deg, var(--mz-blue), transparent); }
+
+    .dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dodont > div { border-radius: var(--mz-radius-md); padding: 14px; border: 1px solid var(--mz-border); background: var(--mz-bg-panel); font-size: var(--mz-text-sm); }
+    .dodont .do-col { border-top: 3px solid var(--mz-green); }
+    .dodont .dont-col { border-top: 3px solid var(--mz-red); }
+    .dodont ul { padding-left: 18px; color: var(--mz-text-muted); display: grid; gap: 4px; margin-top: 6px; }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4, .flow, .dodont { grid-template-columns: minmax(0, 1fr); }
+      .flow .arrow { transform: rotate(90deg); }
+      .hue-row { grid-template-columns: 1fr 1fr; }
+      .hue-row > div:first-child { grid-column: 1 / -1; }
+      .ds-top nav { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ds-top">
+    <div class="ds-logo">⚡</div>
+    <div>
+      <h1>Mework Design System</h1>
+      <p>v2.0 “Nocturne” · the visual language of the event-driven dashboard</p>
+    </div>
+    <nav>
+      <a href="#color">Color</a><a href="#type">Type</a><a href="#space">Space &amp; shape</a>
+      <a href="#components">Components</a><a href="#patterns">Patterns</a><a href="#changes">Changes</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Quiet surfaces, luminous signals.</h2>
+      <p>A dark, dense operator UI for watching events flow through connectors, rules and jobs. Surfaces stay neutral so that
+        color only ever means something: <span style="color:var(--mz-coral-text)">coral</span> is where an event starts,
+        <span style="color:var(--mz-blue-text)">blue</span> is what the system does, <span style="color:var(--mz-purple-text)">purple</span> is context and reasoning.</p>
+      <div class="principles">
+        <div><b>Color is semantic</b><span>Every hue maps to a role. If a color doesn't mean something, use a neutral.</span></div>
+        <div><b>Depth over lines</b><span>Translucent hairlines, soft layered shadows and a 1px top highlight give panels weight without heavy borders.</span></div>
+        <div><b>Calm type</b><span>13px body, 600 for titles and 550 for labels — hierarchy comes from contrast, not bold everywhere.</span></div>
+        <div><b>Mono for machine text</b><span>Event names, params, IDs and payloads are always monospace.</span></div>
+        <div><b>Tint, don't fill</b><span>Status uses a ~12% fill, ~33% line and light text with a colored dot — never solid blocks.</span></div>
+      </div>
+    </section>
+
+    <!-- COLOR -->
+    <section id="color">
+      <h2>Color</h2>
+      <p class="lede">Neutrals are a cool, blue-black five-step ladder; borders are translucent slate so they sit naturally on any surface. Each accent hue has four tokens: a base, a readable text tint, a translucent fill, and a line.</p>
+
+      <h3>Surfaces, borders &amp; text</h3>
+      <div class="swatches" data-swatches="bg-app:App background|bg-inset:Inputs, code, tracks|bg-panel:Topbar, sidebar, cards|bg-raised:Nested cards, buttons|bg-hover:Hover state|bg-overlay:Toasts|border:Default divider|border-strong:Hover, modal, active tab|text:Primary text|text-muted:Secondary text|text-subtle:Overlines, placeholders"></div>
+
+      <h3>Accent hues</h3>
+      <div id="hues"></div>
+
+      <h3>Role mapping</h3>
+      <table>
+        <thead><tr><th>Role</th><th>Token</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mz-chip mz-chip--trigger">trigger</span></td><td><code>--mz-trigger</code> → coral</td><td>Brand, primary CTA, incoming events, “On” rule step</td></tr>
+          <tr><td><span class="mz-chip mz-chip--exec">execute</span></td><td><code>--mz-execute</code> → blue</td><td>Actions, focus rings, selection, “Do” rule step, default trace span</td></tr>
+          <tr><td><span class="mz-chip mz-chip--corr">context</span></td><td><code>--mz-context</code> / <code>--mz-llm</code> → purple</td><td>Correlation keys, message-queue context, LLM spans, JSON payloads</td></tr>
+          <tr><td><span class="mz-chip" style="color:var(--mz-cyan);border-color:rgba(45,212,191,.34);background:rgba(45,212,191,.1)">tool</span></td><td><code>--mz-tool</code> → cyan</td><td>Tool-call spans in traces</td></tr>
+          <tr><td><span class="mz-pill mz-pill--ok">ok</span></td><td><code>--mz-green-*</code></td><td>Success, healthy connectors, approve</td></tr>
+          <tr><td><span class="mz-pill mz-pill--warn">pending</span></td><td><code>--mz-amber-*</code></td><td>Waiting for approval, degraded, retries</td></tr>
+          <tr><td><span class="mz-pill mz-pill--err">error</span></td><td><code>--mz-red-*</code></td><td>Failures, destructive actions, error spans</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- TYPE -->
+    <section id="type">
+      <h2>Typography</h2>
+      <p class="lede">Inter (falling back to Segoe UI Variable / system sans) for UI, JetBrains Mono / Cascadia Code for anything a machine produced. Weights are deliberately light: 600 for titles, 550 for labels and buttons.</p>
+      <table>
+        <thead><tr><th>Token</th><th>Size / weight</th><th>Sample</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td><code>--mz-text-xl</code></td><td>22 / 700</td><td style="font-size:var(--mz-text-xl);font-weight:var(--mz-weight-heavy);letter-spacing:-0.02em">1,284</td><td>Stat values</td></tr>
+          <tr><td><code>--mz-text-lg</code></td><td>15 / 600</td><td style="font-size:var(--mz-text-lg);font-weight:var(--mz-weight-bold);letter-spacing:-0.01em">Event rules</td><td>Card &amp; brand titles</td></tr>
+          <tr><td><code>--mz-text-base</code></td><td>13.5 / 600</td><td style="font-size:var(--mz-text-base);font-weight:var(--mz-weight-bold)">Mezon → Gmail triage</td><td>List titles, tabs, mono names</td></tr>
+          <tr><td><code>--mz-text-md</code></td><td>13 / 550</td><td style="font-size:var(--mz-text-md);font-weight:var(--mz-weight-semibold)">Save rule</td><td>Buttons, inputs, toasts</td></tr>
+          <tr><td><code>--mz-text-sm</code></td><td>12 / 400</td><td style="font-size:12px;color:var(--mz-text-muted)">Forwards approved emails to the channel.</td><td>Descriptions, table cells</td></tr>
+          <tr><td><code>--mz-text-xs</code></td><td>11 / 400</td><td><span class="mz-chip">clan:1001</span></td><td>Hints, chips</td></tr>
+          <tr><td><code>--mz-text-2xs</code></td><td>10 / 600 caps</td><td><span class="mz-pill mz-pill--info">live</span> <span class="mz-overline">Connectors</span></td><td>Status pills, overlines</td></tr>
+          <tr><td><code>--mz-font-mono</code></td><td>11–13</td><td style="font-family:var(--mz-font-mono);font-size:12px">mezon.message.created</td><td>Event names, params, IDs, payloads</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SPACE -->
+    <section id="space">
+      <h2>Space, shape &amp; elevation</h2>
+      <p class="lede">A 4px grid with 2px half-steps for tight chip/pill padding. Radius grows with container size.</p>
+      <div class="grid-2">
+        <div class="demo" id="space-scale"></div>
+        <div class="demo">
+          <div class="row" style="gap:16px;align-items:flex-end" id="radius-scale"></div>
+          <h3>Elevation</h3>
+          <div class="row" style="gap:16px">
+            <div style="padding:14px 16px;background:var(--mz-bg-raised);border:1px solid var(--mz-border-strong);border-radius:var(--mz-radius-sm);box-shadow:var(--mz-shadow-1);font-size:12px"><b>shadow-1</b><br><span style="color:var(--mz-text-muted)">Active tab</span></div>
+            <div style="padding:14px 16px;background:var(--mz-bg-panel);border:1px solid var(--mz-border);border-radius:var(--mz-radius-lg);box-shadow:var(--mz-shadow-2);font-size:12px"><b>shadow-2</b><br><span style="color:var(--mz-text-muted)">Cards, panels</span></div>
+            <div style="padding:14px 16px;background:var(--mz-bg-overlay);border:1px solid var(--mz-border-strong);border-radius:var(--mz-radius-md);box-shadow:var(--mz-shadow-3);font-size:12px"><b>shadow-3</b><br><span style="color:var(--mz-text-muted)">Toast, modal</span></div>
+            <div style="padding:14px 16px;background:var(--mz-bg-raised);border:1px solid var(--mz-focus);border-radius:var(--mz-radius-sm);box-shadow:var(--mz-focus-ring);font-size:12px"><b>focus-ring</b><br><span style="color:var(--mz-text-muted)">Keyboard focus</span></div>
+          </div>
+          <p class="mz-hint" style="margin-top:12px">Every shadow carries a faint inset top highlight, so raised surfaces catch light from above. The primary button adds a coral glow (<code>--mz-glow-primary</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS -->
+    <section id="components">
+      <h2>Components</h2>
+      <p class="lede">All components are plain CSS classes in <code>tokens.css</code>, prefixed <code>.mz-</code> with BEM-style modifiers.</p>
+
+      <h3>Buttons <span class="mz-hint" style="display:inline">.mz-btn · --primary · --success · --blue · --danger</span></h3>
+      <div class="demo">
+        <div class="row">
+          <button class="mz-btn mz-btn--primary">＋ New rule</button>
+          <button class="mz-btn">Refresh</button>
+          <button class="mz-btn mz-btn--success">✓ Approve</button>
+          <button class="mz-btn mz-btn--blue">Run now</button>
+          <button class="mz-btn mz-btn--danger">Reject</button>
+          <button class="mz-btn" disabled>Disabled</button>
+          <button class="mz-btn"><span class="mz-spinner"></span> Saving…</button>
+        </div>
+        <p class="mz-hint" style="margin-top:12px">One primary (coral) per view. Success/danger only for approve/reject decisions. Tab to see the blue focus ring.</p>
+      </div>
+
+      <h3>Status pills, chips &amp; counters</h3>
+      <div class="demo">
+        <div class="row">
+          <span class="mz-pill mz-pill--ok">connected</span>
+          <span class="mz-pill mz-pill--warn">awaiting approval</span>
+          <span class="mz-pill mz-pill--err">failed</span>
+          <span class="mz-pill mz-pill--info">running</span>
+          <span style="width:16px"></span>
+          <span class="mz-chip mz-chip--trigger">on: mezon.message</span>
+          <span class="mz-chip mz-chip--exec">do: gmail.send</span>
+          <span class="mz-chip mz-chip--corr">corr: thread_id</span>
+          <span class="mz-chip">clan:1001</span>
+          <span style="width:16px"></span>
+          <span class="mz-counter">12</span>
+        </div>
+      </div>
+
+      <h3>Switches &amp; live status <span class="mz-hint" style="display:inline">.mz-switch · .mz-live--ok / --warn / --err</span></h3>
+      <div class="demo">
+        <div class="row" style="gap:24px">
+          <label class="row" style="gap:10px;font-size:var(--mz-text-md)"><input type="checkbox" class="mz-switch" checked /> Producer enabled</label>
+          <label class="row" style="gap:10px;font-size:var(--mz-text-md)"><input type="checkbox" class="mz-switch" /> Apply Gmail labels</label>
+          <span style="width:12px"></span>
+          <span class="mz-live mz-live--ok">Live · connected</span>
+          <span class="mz-live mz-live--warn">Reconnecting…</span>
+          <span class="mz-live mz-live--err">Stream error</span>
+          <span class="mz-live">Connecting…</span>
+        </div>
+      </div>
+
+      <h3>Tabs</h3>
+      <div class="demo">
+        <div class="mz-tabs" role="tablist">
+          <button class="mz-tab" role="tab" aria-selected="true">Connectors <span class="mz-counter">6</span></button>
+          <button class="mz-tab" role="tab" aria-selected="false">Event rules <span class="mz-counter">14</span></button>
+          <button class="mz-tab" role="tab" aria-selected="false">Stream</button>
+        </div>
+      </div>
+
+      <h3>Form controls</h3>
+      <div class="demo">
+        <div class="grid-3">
+          <div><label class="mz-label" for="f1">Rule name</label><input id="f1" class="mz-input" value="Triage email" /><p class="mz-hint">Shown in the sidebar and in traces.</p></div>
+          <div><label class="mz-label" for="f2">Trigger</label><select id="f2" class="mz-select"><option>mezon.message.created</option><option>gmail.received</option></select></div>
+          <div><label class="mz-label" for="f3">Filter (JSON)</label><textarea id="f3" class="mz-textarea" style="min-height:64px">{ "clan_id": "1001" }</textarea></div>
+        </div>
+      </div>
+
+      <h3>Cards, tiles &amp; stats</h3>
+      <div class="mz-card">
+        <div class="mz-card__header">
+          <div><div class="mz-card__title">⚙ Function catalog <span class="mz-pill mz-pill--ok">3 active</span></div><div class="mz-card__sub">Triggers and executors available to rules.</div></div>
+          <button class="mz-btn">Browse</button>
+        </div>
+        <div class="grid-3">
+          <div class="mz-tile mz-tile--trigger"><div class="mz-tile__name">mezon.message <span class="mz-chip mz-chip--trigger">trigger</span></div><div class="mz-tile__desc">Fires when a message lands in a watched channel.</div><div class="mz-tile__params">channel_id, sender_id, content</div></div>
+          <div class="mz-tile mz-tile--execute"><div class="mz-tile__name">gmail.reply <span class="mz-chip mz-chip--exec">execute</span></div><div class="mz-tile__desc">Replies on the original thread after approval.</div><div class="mz-tile__params">thread_id, body, approve?</div></div>
+          <div class="mz-tile mz-tile--context"><div class="mz-tile__name">mq.lookup <span class="mz-chip mz-chip--corr">context</span></div><div class="mz-tile__desc">Joins earlier events by correlation key.</div><div class="mz-tile__params">key, window</div></div>
+        </div>
+        <div class="grid-4" style="margin-top:12px">
+          <div class="mz-stat"><span class="mz-stat__label">Queued</span><span class="mz-stat__value">42</span></div>
+          <div class="mz-stat"><span class="mz-stat__label">In flight</span><span class="mz-stat__value" style="color:var(--mz-blue-text)">7</span></div>
+          <div class="mz-stat"><span class="mz-stat__label">Done (24h)</span><span class="mz-stat__value" style="color:var(--mz-green-text)">1,284</span></div>
+          <div class="mz-stat"><span class="mz-stat__label">Failed</span><span class="mz-stat__value" style="color:var(--mz-red-text)">3</span></div>
+        </div>
+      </div>
+
+      <h3>Code / payload</h3>
+      <pre class="mz-code">{
+  "event": "mezon.message.created",
+  "clan_id": "1001",
+  "content": "@assistant summarise today's emails"
+}</pre>
+
+      <h3>Toast &amp; modal</h3>
+      <div class="grid-2">
+        <div class="demo" style="display:grid;place-items:center;min-height:180px"><div class="mz-toast">✓ Rule saved</div></div>
+        <div class="demo" style="background:var(--mz-scrim);backdrop-filter:blur(6px);display:grid;place-items:center">
+          <div class="mz-modal">
+            <div class="mz-card__title" style="margin-bottom:8px">Approve reply?</div>
+            <p style="font-size:var(--mz-text-md);color:var(--mz-text-muted)">This will send the drafted reply to 1 recipient.</p>
+            <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="mz-btn">Cancel</button><button class="mz-btn mz-btn--success">Approve &amp; send</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATTERNS -->
+    <section id="patterns">
+      <h2>Patterns</h2>
+      <p class="lede">Compositions specific to the assistant: list/detail navigation, the rule pipeline, and the trace waterfall.</p>
+
+      <h3>Sidebar list item</h3>
+      <div class="grid-2">
+        <div style="background:var(--mz-bg-panel);border:1px solid var(--mz-border);border-radius:var(--mz-radius-lg);overflow:hidden;padding-bottom:10px;box-shadow:var(--mz-shadow-2)">
+          <div class="mz-overline" style="padding:16px 18px 10px">Event rules</div>
+          <div class="mz-nav-item is-selected"><div class="row" style="justify-content:space-between"><span class="mz-nav-item__title">Email triage</span><span class="mz-pill mz-pill--ok">on</span></div><span class="mz-nav-item__desc">Classify incoming mail and ask for approval in Mezon.</span><div class="row" style="gap:5px"><span class="mz-chip mz-chip--trigger">gmail.received</span><span class="mz-chip mz-chip--exec">mezon.post</span></div></div>
+          <div class="mz-nav-item"><div class="row" style="justify-content:space-between"><span class="mz-nav-item__title">PR digest</span><span class="mz-pill mz-pill--warn">paused</span></div><span class="mz-nav-item__desc">Daily summary of open pull requests.</span></div>
+        </div>
+        <div class="dodont">
+          <div class="do-col"><b>Do</b><ul><li>Items are rounded cards; selected = blue gradient fill, blue hairline and a 3px inset edge</li><li>Chips show trigger → action at a glance</li><li>Under 700px, list and detail become separate screens</li></ul></div>
+          <div class="dont-col"><b>Don't</b><ul><li>Use coral for selection — it means “trigger”</li><li>Wrap the title; truncate the description instead</li></ul></div>
+        </div>
+      </div>
+
+      <h3>Rule pipeline: On → Context → Do</h3>
+      <div class="flow">
+        <div class="box on"><span class="mz-overline">On</span><b style="font-family:var(--mz-font-mono);font-size:13px">gmail.received</b><span class="mz-hint" style="margin:0">from: *@example.com</span></div>
+        <div class="arrow">→</div>
+        <div class="box ctx"><span class="mz-overline">Context</span><b style="font-family:var(--mz-font-mono);font-size:13px">mq.lookup</b><span class="mz-hint" style="margin:0">corr: thread_id</span></div>
+        <div class="arrow">→</div>
+        <div class="box do"><span class="mz-overline">Do</span><b style="font-family:var(--mz-font-mono);font-size:13px">mezon.approve</b><span class="mz-hint" style="margin:0">dual-bot approval</span></div>
+      </div>
+
+      <h3>Trace waterfall</h3>
+      <div class="demo">
+        <div class="mz-trace-row"><span class="mz-trace-row__name">job.email.triage</span><div class="mz-trace-row__track"><div class="mz-trace-row__bar" style="left:0;width:100%"></div></div><span class="mz-trace-row__dur">2.41s</span></div>
+        <div class="mz-trace-row"><span class="mz-trace-row__name">  llm.classify</span><div class="mz-trace-row__track"><div class="mz-trace-row__bar mz-trace-row__bar--llm" style="left:4%;width:52%"></div></div><span class="mz-trace-row__dur">1.26s</span></div>
+        <div class="mz-trace-row"><span class="mz-trace-row__name">  tool.gmail.fetch</span><div class="mz-trace-row__track"><div class="mz-trace-row__bar mz-trace-row__bar--tool" style="left:58%;width:18%"></div></div><span class="mz-trace-row__dur">0.43s</span></div>
+        <div class="mz-trace-row"><span class="mz-trace-row__name">  mezon.post</span><div class="mz-trace-row__track"><div class="mz-trace-row__bar mz-trace-row__bar--error" style="left:79%;width:9%"></div></div><span class="mz-trace-row__dur">0.21s</span></div>
+        <p class="mz-hint" style="margin-top:10px">Blue = job/default · purple = LLM · cyan = tool · red = error. Running spans render at 60% opacity.</p>
+      </div>
+    </section>
+
+    <!-- CHANGES -->
+    <section id="changes">
+      <h2>v1 → v2 “Nocturne”</h2>
+      <p class="lede">v1 was the palette extracted as-is from the dashboard (GitHub-dark). v2 keeps every token name, so the dashboard and anything else built on the tokens restyled itself; only values and component styles changed.</p>
+      <table>
+        <thead><tr><th>Area</th><th>v1</th><th>v2</th></tr></thead>
+        <tbody>
+          <tr><td>Surfaces</td><td>Neutral grey <code>#0d1117</code> → <code>#22272e</code></td><td>Cool blue-black <code>#0a0c11</code> → <code>#1e2330</code>, plus a faint coral/violet glow (<code>--mz-glow</code>)</td></tr>
+          <tr><td>Borders</td><td>Opaque <code>#30363d</code> / <code>#444c56</code></td><td>Translucent slate at 7% / 13% / 24%</td></tr>
+          <tr><td>Accents</td><td>GitHub blue, green, purple</td><td>Brighter blue <code>#4d8dff</code>, mint <code>#34d399</code>, violet <code>#8b73ff</code>, teal <code>#2dd4bf</code>; fills ~12%, lines ~33%</td></tr>
+          <tr><td>Type</td><td>System sans; 12.5px buttons; 700 titles</td><td>Inter / Segoe UI Variable; 13px body; 600 titles, 550 labels; JetBrains Mono / Cascadia Code</td></tr>
+          <tr><td>Radius</td><td>4 / 6 / 8 / 10 / 12</td><td>6 / 8 / 10 / 14 / 18</td></tr>
+          <tr><td>Elevation</td><td>Two flat shadows, cards had none</td><td>Three layered shadows with inset highlight; coral glow on primary; 3px focus ring</td></tr>
+          <tr><td>Components</td><td>Solid buttons, square pills, native checkboxes</td><td>Gradient buttons, dotted status pills, <code>.mz-switch</code>, <code>.mz-live</code>, rounded sidebar cards, glowing trace bars</td></tr>
+          <tr><td>Motion</td><td><code>ease</code> 0.15s</td><td>Ease-out curve 0.18s; modal/toast rise-in; honours <code>prefers-reduced-motion</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const css = getComputedStyle(document.documentElement);
+    const v = (n) => css.getPropertyValue('--mz-' + n).trim();
+
+    document.querySelectorAll('[data-swatches]').forEach((el) => {
+      el.innerHTML = el.dataset.swatches.split('|').map((pair) => {
+        const [name, use] = pair.split(':');
+        return `<div class="sw"><div class="sw-chip" style="background:var(--mz-${name})"></div>
+          <div class="sw-meta"><b>--mz-${name}</b><span>${v(name)}</span><em>${use}</em></div></div>`;
+      }).join('');
+    });
+
+    const hues = [
+      ['coral', 'Brand · trigger'], ['blue', 'Execute · focus'], ['purple', 'Context · LLM'],
+      ['green', 'Success'], ['amber', 'Warning'], ['red', 'Error · destructive'],
+    ];
+    document.getElementById('hues').innerHTML = hues.map(([h, role]) => `
+      <div class="hue-row">
+        <div>${h}<small>${role}</small></div>
+        <div class="hue-cell" style="background:var(--mz-${h});color:#fff">${h}<br>${v(h)}</div>
+        <div class="hue-cell" style="color:var(--mz-${h}-text)">${h}-text<br>${v(h + '-text')}</div>
+        <div class="hue-cell" style="background:var(--mz-${h}-fill);color:var(--mz-${h}-text)">${h}-fill<br>${v(h + '-fill').replace(/\s/g, '')}</div>
+        <div class="hue-cell" style="border:2px solid var(--mz-${h}-line);color:var(--mz-text-muted)">${h}-line<br>${v(h + '-line').replace(/\s/g, '')}</div>
+      </div>`).join('');
+
+    document.getElementById('space-scale').innerHTML =
+      '<div class="mz-overline" style="margin-bottom:10px">Spacing</div>' +
+      ['0_5', '1', '1_5', '2', '2_5', '3', '3_5', '4', '5', '6'].map((s) =>
+        `<div style="display:grid;grid-template-columns:120px 44px 1fr;align-items:center;gap:8px;font-size:11px;margin-bottom:6px">
+          <code>--mz-space-${s}</code><span style="color:var(--mz-text-muted)">${v('space-' + s)}</span>
+          <div class="space-bar" style="width:var(--mz-space-${s})"></div></div>`).join('');
+
+    document.getElementById('radius-scale').innerHTML =
+      ['xs', 'sm', 'md', 'lg', 'xl'].map((r) =>
+        `<div style="text-align:center;font-size:11px"><div class="radius-box" style="border-radius:var(--mz-radius-${r})"></div>
+          <code style="display:block;margin-top:6px">${r}</code><span style="color:var(--mz-text-muted)">${v('radius-' + r)}</span></div>`).join('');
+  </script>
+</body>
+</html>
